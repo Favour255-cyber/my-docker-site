@@ -1,0 +1,14 @@
+name: Build Docker Image
+on:
+ push:
+   branches: [ "main" ]
+
+   jobs:
+     build:
+        runs-on: ubuntu-latest
+        steps:
+           - name: checkout repository code
+             uses: actions/checkout@v4
+
+            - name: Build custom Docker image
+            run: docker build -t favour-web:ci .
