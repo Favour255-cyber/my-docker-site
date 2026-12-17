@@ -1,18 +1,29 @@
-name: Build, Push, and Deploy Favour Web
+name: Build, Test, Push, and Deploy Favour Web
 on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest .
+
+      - name: Smoke Test Container Before Push
+        run: |
+          docker run -d --name smoke-test -p 8080:80 ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest
+          sleep 2
+          curl -f http://localhost:8080 | grep -q "Hello from Favour"
+          docker rm -f smoke-test
+
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push Docker image
-        run: |
-          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest .
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest
+
+      - name: Push Docker image
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest
+
       - name: Trigger Render Deploy
         run: curl -fsSL "${{ secrets.RENDER_DEPLOY_HOOK }}"
