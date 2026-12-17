@@ -11,4 +11,4 @@ on:
              uses: actions/checkout@v4
 
             - name: Build custom Docker image
-            run: docker build -t favour-web:ci .
+              run: docker build -t favour-web:ci .
