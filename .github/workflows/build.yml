@@ -1,4 +1,4 @@
-name: Build and Push Favour Web
+name: Build, Push, and Deploy Favour Web
 on: [push]
 jobs:
   build:
@@ -14,3 +14,5 @@ jobs:
         run: |
           docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest .
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/favour-web:latest
+      - name: Trigger Render Deploy
+        run: curl -fsSL "${{ secrets.RENDER_DEPLOY_HOOK }}"
